@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>จัดการระบบ AUTODIDACTIC (Admin)</title>
+
+  <!-- FullCalendar -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+  <style>
+  body {
+    font-family: 'Prompt', sans-serif;
+    background: linear-gradient(to bottom, #ffffff 0%, #fdeaea 100%);
+    color: #333;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  header {
+    background: linear-gradient(90deg, #c00, #f44336);
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  footer {
+  background: linear-gradient(90deg, #c00, #f44336);
+  color: #fff;
+  text-align: center;
+  padding: 14px 20px;
+  font-size: 14px;
+  box-shadow: 0 -3px 6px rgba(0,0,0,0.1);
+}
+  .logo-container { display:flex; align-items:center; gap:10px; }
+  .logo-container img { width:50px; background: rgba(255,255,255,0.8); padding:4px; border-radius:8px; }
+  header div { font-size:18px; font-weight:600; }
+  header nav a { color:#fff; background: rgba(0,0,0,0.2); padding:8px 16px; border-radius:8px; font-weight:bold; text-decoration:none; transition:0.3s; }
+  header nav a:hover { background: rgba(255,255,255,0.3); }
+
+  main { padding:25px; max-width:1100px; margin:auto; }
+
+  section {
+    border: 2px solid #c00;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    background: #fff;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+  section h2 { margin-top:0; border-bottom:2px solid #c00; padding-bottom:6px; color:#c00; font-size:20px; }
+
+  .back-btn, .export-csv-btn, button {
+    display:inline-block; background:#c00; color:#fff; padding:8px 16px; border-radius:8px; text-decoration:none; font-weight:bold; border:none; cursor:pointer; margin-right:10px; box-shadow:0 3px 8px rgba(0,0,0,0.15); transition:0.3s;
+  }
+  .back-btn:hover, .export-csv-btn:hover, button:hover { background:#a00; transform:translateY(-2px); }
+
+  .event-item, .leave-item, .name-item {
+    border:1px solid #c00;
+    border-radius:8px;
+    padding:10px;
+    margin-bottom:10px;
+    background:#fff5f5;
+  }
+
+  .event-actions button { background:#c00; color:#fff; border:none; border-radius:6px; padding:4px 10px; margin-right:6px; cursor:pointer; transition:0.3s; }
+  .event-actions button:hover { background:#a00; }
+
+  #holidayCalendar { max-width:900px; margin:20px auto; }
+
+  @media(max-width:700px){
+    main { padding:15px; }
+    section { padding:15px; }
+    header { flex-direction:column; gap:10px; }
+    .logo-container img { width:40px; }
+  }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo-container">
+    <img src="ad_logo-Photoroom.png" alt="Logo">
+  </div>
+  <div>🛠 ระบบจัดการ AUTODIDACTIC (Admin)</div>
+  <nav><a href="calendar_admin.html">กลับไปหน้าหลัก</a></nav>
+</header>
+
+<main>
+
+  <div style="margin-bottom:20px;">
+    <a href="calendar_admin.html" class="back-btn">← กลับ</a>
+    <a href="export-csv.html" class="export-csv-btn">⬇ Export CSV</a>
+  </div>
+
+  <!-- รายการงาน -->
+  <section id="eventSection">
+    <h2>📋 รายการงาน (Admin)</h2>
+    <div id="eventList">⏳ กำลังโหลด...</div>
+  </section>
+
+  <!-- ลบ section Events (รวมจาก collection events) ออกแล้ว -->
+
+  <section id="leaveSection">
+    <h2>🏖 รายการวันลา</h2>
+    <div id="leaveList">⏳ กำลังโหลด...</div>
+  </section>
+
+  <section id="nameSection">
+    <h2>👤 จัดการรายชื่อ</h2>
+    <div style="margin-bottom:10px;">
+      <select id="nameType">
+        <option value="worker">ผู้ปฏิบัติงาน</option>
+        <option value="assigner">คนที่สั่งงาน</option>
+      </select>
+      <input type="text" id="newName" placeholder="กรอกชื่อใหม่..." />
+      <button id="addNameBtn">เพิ่มชื่อ</button>
+    </div>
+
+    <div style="display:flex; gap:20px; flex-wrap:wrap;">
+      <div style="flex:1;">
+        <h3>ผู้ปฏิบัติงาน</h3>
+        <div id="workerList"></div>
+      </div>
+      <div style="flex:1;">
+        <h3>คนที่สั่งงาน</h3>
+        <div id="assignerList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="holidaySection">
+    <h2>🏢 ปฏิทินวันหยุดประจำบริษัท</h2>
+    <div id="holidayCalendar"></div>
+  </section>
+
+</main>
+
+<footer>
+  © 2025 ระบบ AUTODIDACTIC — สงวนลิขสิทธิ์
+</footer>
+
+<!-- =========================== -->
+<!-- Firebase + App Logic -->
+<!-- =========================== -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+import {
+  getFirestore, collection, getDocs, addDoc, deleteDoc, doc, getDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAXayBBLVSohNCIsnlWRq6rD0BUbW70MGk",
+  authDomain: "events-666d6.firebaseapp.com",
+  projectId: "events-666d6",
+  storageBucket: "events-666d6.firebasestorage.app",
+  messagingSenderId: "589078390914",
+  appId: "1:589078390914:web:480ce96137ffac835aac9b",
+  measurementId: "G-97GD75S814"
+};
+
+const app = initializeApp(firebaseConfig);
+let analytics = null;
+try { analytics = getAnalytics(app); } catch(e){}
+
+const db = getFirestore(app);
+
+/* Default data */
+async function ensureDefaultDocs() {
+  const w = await getDocs(collection(db,"workers"));
+  if (w.empty) {
+    await addDoc(collection(db,"workers"), { name: "User A" });
+    await addDoc(collection(db,"workers"), { name: "User B" });
+  }
+
+  const a = await getDocs(collection(db,"assigners"));
+  if (a.empty) await addDoc(collection(db,"assigners"), { name: "Admin" });
+
+  const l = await getDocs(collection(db,"leaves"));
+  if (l.empty) {
+    await addDoc(collection(db,"leaves"), {
+      name: "User A", reason: "ประชุม", start: "2025-01-10", end: "2025-01-10"
+    });
+  }
+
+  const h = await getDocs(collection(db,"holidays"));
+  if (h.empty) {
+    await addDoc(collection(db,"holidays"), {
+      name: "วันขึ้นปีใหม่", date: "2025-01-01"
+    });
+  }
+
+  const e = await getDocs(collection(db,"events"));
+  if (e.empty) {
+    await addDoc(collection(db,"events"), {
+      jobNumber: "JOB-000",
+      job: "งานตัวอย่าง",
+      location: "สำนักงานใหญ่",
+      details: "เอกสารตัวอย่างจากระบบ",
+      orderDate: "2025-01-01",
+      start: "2025-01-01",
+      end: "2025-01-02",
+      workers: ["User A"],
+      assigners: ["Admin"],
+      jobTypes: ["ทดสอบ"],
+      contactPerson: "Contact",
+      phoneNumber: "0000000000",
+      status: "รออนุมัติ"
+    });
+  }
+}
+
+/* Load Events */
+async function loadEvents() {
+  const eventList = document.getElementById("eventList");
+  eventList.innerHTML = "⏳ กำลังโหลด...";
+  const snap = await getDocs(collection(db,"events"));
+
+  if (snap.empty) return eventList.innerHTML = "<i>ไม่มีข้อมูลงาน</i>";
+
+  eventList.innerHTML = "";
+  snap.forEach(docSnap=>{
+    const d = docSnap.data();
+    const div = document.createElement("div");
+    div.className = "event-item";
+    div.innerHTML = `
+      <strong>${d.jobNumber || "-"} | ${(d.workers||[]).join(", ")}</strong><br>
+      📍 ${d.location || "-"}<br>
+      🧰 ${(d.jobTypes||[]).join(", ")}<br>
+      📅 ${d.start || "-"} → ${d.end || "-"}<br>
+      🧑‍💼 ${(d.assigners||[]).join(", ")}<br>
+      🔖 <b>${d.status || "รออนุมัติ"}</b><br>
+      <div class="event-actions">
+        <button onclick="printEvent('${docSnap.id}')">🖨 พิมพ์</button>
+        <button onclick="editEvent('${docSnap.id}')">✏ แก้ไข</button>
+        <button onclick="deleteEvent('${docSnap.id}')">🗑 ลบ</button>
+      </div>
+    `;
+    eventList.appendChild(div);
+  });
+}
+
+window.deleteEvent = async id=>{
+  if(!confirm("ต้องการลบงานนี้ใช่หรือไม่?")) return;
+  await deleteDoc(doc(db,"events",id));
+  await loadEvents();
+};
+
+window.printEvent = async (id) => {
+  const snap = await getDoc(doc(db,"events",id));
+  const d = snap.data() || {};
+
+  const url = new URL("report.html", location.href);
+  url.searchParams.set("job", d.jobNumber || d.job || "-");
+  url.searchParams.set("start", d.start || "");
+  url.searchParams.set("end", d.end || "");
+  window.open(url, "_blank");
+};
+
+window.editEvent = id=>{
+  const url = new URL("edit.html", location.href);
+  url.searchParams.set("id", id);
+  location.href = url;
+};
+
+
+/* Leaves */
+async function loadLeaves(){
+  const leaveList = document.getElementById("leaveList");
+  leaveList.innerHTML = "⏳ กำลังโหลด...";
+  const snap = await getDocs(collection(db,"leaves"));
+  if (snap.empty) return leaveList.innerHTML = "<i>ไม่มีข้อมูลวันลา</i>";
+
+  leaveList.innerHTML = "";
+  snap.forEach(docSnap=>{
+    const d = docSnap.data();
+    const div = document.createElement("div");
+    div.className = "leave-item";
+    div.innerHTML = `
+      <strong>${d.name} (${d.reason})</strong><br>
+      📅 ${d.start} → ${d.end}<br>
+      <button onclick="deleteLeave('${docSnap.id}')">🗑 ลบ</button>
+    `;
+    leaveList.appendChild(div);
+  });
+}
+
+window.deleteLeave = async id=>{
+  if(!confirm("ต้องการลบวันลานี้หรือไม่?")) return;
+  await deleteDoc(doc(db,"leaves",id));
+  await loadLeaves();
+};
+
+/* Names */
+async function loadNames(){
+  const workerList = document.getElementById("workerList");
+  const assignerList = document.getElementById("assignerList");
+
+  workerList.innerHTML = "⏳ กำลังโหลด...";
+  assignerList.innerHTML = "⏳ กำลังโหลด...";
+
+  const wSnap = await getDocs(collection(db,"workers"));
+  const aSnap = await getDocs(collection(db,"assigners"));
+
+  workerList.innerHTML = "";
+  assignerList.innerHTML = "";
+
+  wSnap.forEach(d=>{
+    const div = document.createElement("div");
+    div.className = "name-item";
+    div.innerHTML = `${d.data().name} <button onclick="deleteName('workers','${d.id}')">❌</button>`;
+    workerList.appendChild(div);
+  });
+
+  aSnap.forEach(d=>{
+    const div = document.createElement("div");
+    div.className = "name-item";
+    div.innerHTML = `${d.data().name} <button onclick="deleteName('assigners','${d.id}')">❌</button>`;
+    assignerList.appendChild(div);
+  });
+}
+
+window.deleteName = async (col,id)=>{
+  if(!confirm("ต้องการลบชื่อนี้ใช่หรือไม่?")) return;
+  await deleteDoc(doc(db,col,id));
+  await loadNames();
+};
+
+document.getElementById("addNameBtn").addEventListener("click", async ()=>{
+  const name = document.getElementById("newName").value.trim();
+  const type = document.getElementById("nameType").value;
+  if(!name) return alert("กรุณากรอกชื่อก่อน");
+
+  const col = type === "worker" ? "workers" : "assigners";
+  await addDoc(collection(db, col), { name });
+  document.getElementById("newName").value = "";
+  await loadNames();
+});
+
+/* Holidays */
+async function loadHolidays(){
+  const snap = await getDocs(collection(db,"holidays"));
+  const list = [];
+  snap.forEach(d=>{
+    list.push({ id:d.id, title:d.data().name, start:d.data().date, allDay:true });
+  });
+  return list;
+}
+
+async function initHolidayCalendar(){
+  const calendarEl = document.getElementById("holidayCalendar");
+  const holidays = await loadHolidays();
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: "dayGridMonth",
+    selectable: true,
+    events: holidays,
+    dateClick: async info=>{
+      const name = prompt("กรอกชื่อวันหยุด:");
+      if(name){
+        const ref = await addDoc(collection(db,"holidays"), { name, date: info.dateStr });
+        calendar.addEvent({ id:ref.id, title:name, start:info.dateStr, allDay:true });
+      }
+    },
+    eventClick: async info=>{
+      if(confirm(`ลบวันหยุด "${info.event.title}" หรือไม่?`)){
+        await deleteDoc(doc(db,"holidays", info.event.id));
+        info.event.remove();
+      }
+    }
+  });
+
+  calendar.render();
+}
+
+/* Init */
+(async function initAll(){
+  await ensureDefaultDocs();
+  await loadEvents();
+  await loadLeaves();
+  await loadNames();
+  await initHolidayCalendar();
+})();
+</script>
+
+</body>
+</html>
